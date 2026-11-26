@@ -1,0 +1,60 @@
+<div class="mb-3 px-2">
+    {% if user.is_staff or user.is_superuser %}
+        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1">
+            <i class="bi bi-shield-check me-1"></i>Administrator Panel
+        </span>
+    {% else %}
+        <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle px-2 py-1">
+            <i class="bi bi-person-badge me-1"></i>Student Portal
+        </span>
+    {% endif %}
+</div>
+
+<div class="sidebar-section-title">Navigation</div>
+<nav class="nav flex-column sidebar-nav mb-4">
+    {% if user.is_staff or user.is_superuser %}
+        <a class="nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}" href="{% url 'dashboard:admin_dashboard' %}">
+            <i class="bi bi-speedometer2"></i><span>Admin Dashboard</span>
+        </a>
+        <a class="nav-link" href="{% url 'courses:manage' %}">
+            <i class="bi bi-journal-bookmark"></i><span>Manage Courses</span>
+        </a>
+        <a class="nav-link" href="{% url 'registrations:students' %}">
+            <i class="bi bi-people"></i><span>Manage Students</span>
+        </a>
+        <a class="nav-link" href="{% url 'registrations:admin_list' %}">
+            <i class="bi bi-card-checklist"></i><span>Registrations</span>
+        </a>
+        <a class="nav-link" href="{% url 'courses:catalog' %}">
+            <i class="bi bi-eye"></i><span>Public Catalog</span>
+        </a>
+    {% else %}
+        <a class="nav-link {% if request.resolver_match.url_name == 'student_dashboard' %}active{% endif %}" href="{% url 'dashboard:student_dashboard' %}">
+            <i class="bi bi-speedometer2"></i><span>Student Dashboard</span>
+        </a>
+        <a class="nav-link {% if request.resolver_match.app_name == 'courses' %}active{% endif %}" href="{% url 'courses:catalog' %}">
+            <i class="bi bi-search"></i><span>Browse Courses</span>
+        </a>
+        <a class="nav-link {% if request.resolver_match.app_name == 'registrations' %}active{% endif %}" href="{% url 'registrations:my_registrations' %}">
+            <i class="bi bi-card-checklist"></i><span>My Registrations</span>
+        </a>
+    {% endif %}
+</nav>
+
+<div class="sidebar-section-title">Account</div>
+<nav class="nav flex-column sidebar-nav">
+    {% if user.student_profile and not user.is_staff %}
+        <a class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}" href="{% url 'accounts:profile' %}">
+            <i class="bi bi-person-gear"></i><span>Profile Settings</span>
+        </a>
+        <a class="nav-link {% if request.resolver_match.url_name == 'change_password' %}active{% endif %}" href="{% url 'accounts:change_password' %}">
+            <i class="bi bi-key"></i><span>Change Password</span>
+        </a>
+    {% endif %}
+    <form method="post" action="{% url 'accounts:logout' %}" class="mt-2">
+        {% csrf_token %}
+        <button type="submit" class="nav-link w-100 border-0 bg-transparent text-danger text-start">
+            <i class="bi bi-box-arrow-right"></i><span>Logout</span>
+        </button>
+    </form>
+</nav>

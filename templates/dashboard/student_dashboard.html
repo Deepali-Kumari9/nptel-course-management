@@ -1,0 +1,19 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Student Dashboard | NPTEL{% endblock %}
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+  <div><p class="text-primary fw-semibold small mb-1">STUDENT PORTAL</p><h2 class="fw-bold mb-1">Welcome, {{ student.full_name }}!</h2><p class="text-muted mb-0">Here is your learning overview.</p></div>
+  <a href="{% url 'courses:catalog' %}" class="btn btn-nptel-primary"><i class="bi bi-search me-2"></i>Explore Courses</a>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-4"><div class="stat-card"><div class="text-muted small">Available Courses</div><div class="fs-2 fw-bold text-primary">{{ available_courses_count }}</div></div></div>
+  <div class="col-sm-6 col-xl-4"><div class="stat-card"><div class="text-muted small">My Enrollments</div><div class="fs-2 fw-bold text-success">{{ enrolled_count }}</div></div></div>
+  <div class="col-sm-6 col-xl-4"><div class="stat-card"><div class="text-muted small">Upcoming Courses</div><div class="fs-2 fw-bold text-warning">{{ upcoming_courses_count }}</div></div></div>
+</div>
+<div class="row g-4">
+ <div class="col-lg-7"><div class="card-clean p-4 h-100"><div class="d-flex justify-content-between mb-3"><h5 class="fw-bold">Recent Registrations</h5><a href="{% url 'registrations:my_registrations' %}">View all</a></div>
+ {% for r in recent_registrations %}<div class="d-flex justify-content-between border-bottom py-3"><div><strong>{{ r.course.title }}</strong><div class="small text-muted">{{ r.registration_reference }}</div></div><span class="badge bg-{{ r.status_badge_class }} align-self-center">{{ r.get_status_display }}</span></div>{% empty %}<p class="text-muted">You have not enrolled in any courses yet.</p>{% endfor %}
+ </div></div>
+ <div class="col-lg-5"><div class="card-clean p-4 h-100"><h5 class="fw-bold mb-3">Upcoming Learning</h5>{% for course in upcoming_courses %}<div class="border-bottom py-2"><a class="fw-semibold text-decoration-none" href="{% url 'courses:detail' course.pk %}">{{ course.title }}</a><div class="small text-muted">{{ course.start_date|date:"d M Y" }} · {{ course.duration }}</div></div>{% empty %}<p class="text-muted">No upcoming courses listed.</p>{% endfor %}</div></div>
+</div>
+{% endblock %}

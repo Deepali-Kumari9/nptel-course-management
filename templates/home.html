@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}NPTEL Course Registration & Management System{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<section class="hero-section py-5">
+    <div class="container py-lg-4 position-relative" style="z-index: 1;">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="badge bg-warning text-dark fw-semibold px-3 py-2 rounded-pill mb-3">
+                    <i class="bi bi-award-fill me-1"></i>Academic Online Certification Portal
+                </span>
+                <h1 class="display-5 fw-bold mb-3">
+                    NPTEL Course Registration &amp; Management System
+                </h1>
+                <p class="lead text-white-50 mb-4">
+                    Discover IIT &amp; IISc curated NPTEL courses, manage your semester enrollments with instant reference tracking, and streamline institutional course administration.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'courses:catalog' %}" class="btn btn-nptel-amber btn-lg px-4">
+                        <i class="bi bi-journal-bookmark me-2"></i>Browse Courses
+                    </a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'dashboard:redirect_dashboard' %}" class="btn btn-outline-light btn-lg px-4">
+                            <i class="bi bi-speedometer2 me-2"></i>Open Dashboard
+                        </a>
+                    {% else %}
+                        <a href="{% url 'accounts:register' %}" class="btn btn-outline-light btn-lg px-4">
+                            <i class="bi bi-person-plus me-2"></i>Student Registration
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card border-0 rounded-4 p-4 bg-white text-dark shadow-lg">
+                    <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-bar-chart-line-fill text-primary"></i>
+                        <span>Live Portal Snapshot</span>
+                    </h5>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="p-3 rounded-3 bg-light border">
+                                <div class="text-muted small fw-medium">Total Courses</div>
+                                <div class="fs-3 fw-bold text-primary">{{ total_courses }}</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 rounded-3 bg-light border">
+                                <div class="text-muted small fw-medium">Open Enrollment</div>
+                                <div class="fs-3 fw-bold text-success">{{ open_courses_count }}</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 rounded-3 bg-light border">
+                                <div class="text-muted small fw-medium">Registered Students</div>
+                                <div class="fs-3 fw-bold text-dark">{{ total_students }}</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 rounded-3 bg-light border">
+                                <div class="text-muted small fw-medium">Active Enrollments</div>
+                                <div class="fs-3 fw-bold text-warning">{{ total_enrollments }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Workflow Overview -->
+<section class="py-5 bg-white border-bottom">
+    <div class="container">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold">How the Portal Works</h2>
+            <p class="text-muted mb-0">A unified academic workflow for students and department administrators</p>
+        </div>
+        <div class="row g-4 mt-1">
+            <div class="col-md-4">
+                <div class="card-clean p-4 h-100">
+                    <div class="stat-icon bg-primary-subtle text-primary mb-3">
+                        <i class="bi bi-person-check-fill"></i>
+                    </div>
+                    <h5 class="fw-bold">1. Register Your Academic Profile</h5>
+                    <p class="text-muted mb-0 small">
+                        Create your student account with your university registration number, department, and academic year using secure password hashing.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card-clean p-4 h-100">
+                    <div class="stat-icon bg-warning-subtle text-warning-emphasis mb-3">
+                        <i class="bi bi-funnel-fill"></i>
+                    </div>
+                    <h5 class="fw-bold">2. Explore &amp; Filter NPTEL Courses</h5>
+                    <p class="text-muted mb-0 small">
+                        Search by title or instructor, filter by discipline, duration, and enrollment status, and review schedules and prerequisites.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card-clean p-4 h-100">
+                    <div class="stat-icon bg-success-subtle text-success mb-3">
+                        <i class="bi bi-patch-check-fill"></i>
+                    </div>
+                    <h5 class="fw-bold">3. Enroll &amp; Track Reference IDs</h5>
+                    <p class="text-muted mb-0 small">
+                        Receive an instant unique registration reference number, monitor enrollment status, or cancel eligible registrations before deadlines.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Courses -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-1">Featured NPTEL Courses</h3>
+                <p class="text-muted small mb-0">Live courses currently listed in the database</p>
+            </div>
+            <a href="{% url 'courses:catalog' %}" class="btn btn-outline-primary btn-sm">
+                View All Courses <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        {% if featured_courses %}
+            <div class="row g-4">
+                {% for course in featured_courses %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card-clean card-hover h-100 d-flex flex-column">
+                            {% if course.image %}
+                                <img src="{{ course.image.url }}" class="course-thumb w-100" alt="{{ course.title }}">
+                            {% else %}
+                                <div class="course-thumb-placeholder">
+                                    <i class="bi bi-journal-code fs-1 mb-2 text-warning"></i>
+                                    <span class="small fw-semibold opacity-75">{{ course.course_code }}</span>
+                                </div>
+                            {% endif %}
+                            <div class="p-4 flex-grow-1 d-flex flex-column">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge bg-light text-dark border">{{ course.category }}</span>
+                                    <span class="badge bg-{{ course.status_badge_class }}">{{ course.get_status_display }}</span>
+                                </div>
+                                <h5 class="fw-bold mb-1">{{ course.title }}</h5>
+                                <p class="text-muted small mb-2">
+                                    <i class="bi bi-person me-1"></i>{{ course.instructor }}
+                                </p>
+                                <p class="text-muted small flex-grow-1">
+                                    {{ course.description|truncatewords:20 }}
+                                </p>
+                                <div class="d-flex justify-content-between align-items-center pt-3 border-top small text-muted">
+                                    <span><i class="bi bi-clock me-1"></i>{{ course.duration }}</span>
+                                    <span><i class="bi bi-calendar-event me-1"></i>{{ course.start_date|date:"M d, Y" }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card-clean p-5 text-center">
+                <i class="bi bi-journals fs-1 text-muted mb-2"></i>
+                <h5 class="fw-bold">No Courses Published Yet</h5>
+                <p class="text-muted small mb-0">
+                    Courses added by the Administrator will automatically appear here.
+                </p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block layout %}
+<div class="dashboard-wrapper">
+    <!-- Desktop Sidebar -->
+    <aside class="dashboard-sidebar d-none d-lg-block">
+        {% include "includes/sidebar_nav.html" %}
+    </aside>
+
+    <!-- Mobile Offcanvas Sidebar -->
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel">
+        <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title fw-bold" id="mobileSidebarLabel">
+                <i class="bi bi-mortarboard-fill text-warning me-2"></i>Portal Menu
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body">
+            {% include "includes/sidebar_nav.html" %}
+        </div>
+    </div>
+
+    <!-- Main Dashboard Content -->
+    <main class="dashboard-content">
+        <div class="d-lg-none mb-3">
+            <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-controls="mobileSidebar">
+                <i class="bi bi-list me-1"></i>Navigation Menu
+            </button>
+        </div>
+        {% block dashboard_content %}{% endblock %}
+    </main>
+</div>
+{% endblock %}
